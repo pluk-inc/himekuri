@@ -19,6 +19,30 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主题" } }
       }
     },
+    "Week Starts On" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "週の始まり" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每周开始于" } }
+      }
+    },
+    "Saturday" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "土曜日" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "星期六" } }
+      }
+    },
+    "Sunday" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "日曜日" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "星期日" } }
+      }
+    },
+    "Monday" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "月曜日" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "星期一" } }
+      }
+    },
     "Shōwa Print" : {
       "localizations" : {
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "昭和印刷" } },

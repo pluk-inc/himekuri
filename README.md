@@ -93,6 +93,11 @@ Seven of them, switched from the menu bar. Same paper, same physics, different p
 - **Three ways to sit on the desktop** — floating above your windows, as a
   normal window, or pinned just above the desktop icons, where it stays put
   during Mission Control and never joins the window cycle.
+- **Weeks that start where you start yours** — Saturday, Sunday, or Monday,
+  from the menu bar. The mini month grid relays itself, the header names follow
+  their own days, and the week number is counted from the same first column, so
+  a Monday-start page never quietly disagrees with itself. The red and the blue
+  stay on the two ends of the week — the days between them print plain.
 - **Real calendars, not decoration** — the Japanese era (令和, read from the
   system Japanese calendar so a future era change needs no app update), rokuyō,
   lunar dates with leap months (閏/闰), and the sexagenary year with its zodiac

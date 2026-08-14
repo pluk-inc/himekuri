@@ -12,19 +12,19 @@ struct MonthGrid: View {
     let t: PageTheme
     var design: Font.Design = .serif
     var latinHeader = false
-    /// Override the weekday header glyphs (e.g. 日一二…六 for the huangli).
-    var customHeaders: [String]? = nil
 
     var body: some View {
-        let headers = customHeaders ?? (latinHeader
+        // Sunday-first glyphs, read through the column map so the header
+        // always names the day standing under it.
+        let names = latinHeader
             ? ["S", "M", "T", "W", "T", "F", "S"]
-            : ["日", "月", "火", "水", "木", "金", "土"])
+            : ["日", "月", "火", "水", "木", "金", "土"]
         // Stacks rather than `Grid` (macOS 13+): every column here is a fixed
         // 12pt anyway, so the grid was never doing any work worth its minimum.
         VStack(spacing: 2.5) {
             HStack(spacing: 7.5) {
                 ForEach(0..<7, id: \.self) { i in
-                    Text(verbatim: headers[i])
+                    Text(verbatim: names[weekday(i) - 1])
                         .font(latinHeader
                             ? .system(size: 7, weight: .bold, design: design)
                             : Theme.kanji(7))
@@ -51,7 +51,9 @@ struct MonthGrid: View {
                 .foregroundStyle(isToday ? t.paper : columnColor(c))
                 .frame(width: 12, height: 11)
                 .background(
-                    isToday ? AnyShapeStyle(t.accent(for: info)) : AnyShapeStyle(.clear),
+                    // The box is the column's own ink, as it has always been —
+                    // under a Sunday-start week that is `t.accent(for: info)`.
+                    isToday ? AnyShapeStyle(columnColor(c)) : AnyShapeStyle(.clear),
                     in: RoundedRectangle(cornerRadius: 2)
                 )
         } else {
@@ -59,7 +61,17 @@ struct MonthGrid: View {
         }
     }
 
+    /// The weekday (1 = Sunday … 7 = Saturday) printed in column `c`.
+    private func weekday(_ c: Int) -> Int { info.weekStart.weekday(inColumn: c) }
+
+    /// Only the two edges of the week are inked, whatever days they hold: a
+    /// Sunday-start week leads with the red and closes in blue, the other two
+    /// lead with the blue and close on the red.
     private func columnColor(_ c: Int) -> Color {
-        c == 0 ? t.sunday : c == 6 ? t.saturday : t.ink
+        switch c {
+        case 0: info.weekStart == .sunday ? t.sunday : t.saturday
+        case 6: info.weekStart == .sunday ? t.saturday : t.sunday
+        default: t.ink
+        }
     }
 }

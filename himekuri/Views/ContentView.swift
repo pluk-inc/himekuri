@@ -11,6 +11,8 @@ import SwiftUI
 
 struct ContentView: View {
     @AppStorage(PageTheme.defaultsKey) private var themeRaw = 0
+    /// Read only to reprint the pad — the pages take it from `DayInfo`.
+    @AppStorage(WeekStart.defaultsKey) private var weekStartRaw = WeekStart.default.rawValue
     @StateObject private var store = CalendarStore()
     @State private var drag: CGSize = .zero
     @State private var hold: CGFloat = 0
@@ -84,6 +86,7 @@ struct ContentView: View {
         // needs reprinting off this too.
         .onChange(of: store.onboardingTorn) { _ in refreshPageTexture() }
         .onChange(of: themeRaw) { _ in refreshPageTexture() }
+        .onChange(of: weekStartRaw) { _ in refreshPageTexture() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             store.refreshToday()
         }
