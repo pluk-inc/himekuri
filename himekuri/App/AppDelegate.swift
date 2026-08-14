@@ -138,6 +138,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.setSubmenu(themeMenu, for: themeItem)
         menu.addItem(themeItem)
+
+        let weekItem = NSMenuItem(title: String(localized: "Week Starts On"), action: nil, keyEquivalent: "")
+        let weekMenu = NSMenu()
+        weekMenu.delegate = self
+        for start in WeekStart.allCases {
+            let item = NSMenuItem(title: start.title, action: #selector(selectWeekStart(_:)), keyEquivalent: "")
+            item.tag = 30 + start.rawValue
+            weekMenu.addItem(item)
+        }
+        menu.setSubmenu(weekMenu, for: weekItem)
+        menu.addItem(weekItem)
         menu.addItem(.separator())
 
         for mode in WindowMode.allCases {
@@ -186,6 +197,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let currentTheme = defaults.integer(forKey: PageTheme.defaultsKey)
         for theme in PageTheme.allCases {
             menu.item(withTag: 20 + theme.rawValue)?.state = theme.rawValue == currentTheme ? .on : .off
+        }
+        let currentWeekStart = WeekStart.current
+        for start in WeekStart.allCases {
+            menu.item(withTag: 30 + start.rawValue)?.state = start == currentWeekStart ? .on : .off
         }
         if #available(macOS 13.0, *) {
             menu.item(withTag: 3)?.state = SMAppService.mainApp.status == .enabled ? .on : .off
@@ -238,6 +253,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func selectTheme(_ sender: NSMenuItem) {
         UserDefaults.standard.set(sender.tag - 20, forKey: PageTheme.defaultsKey)
+    }
+
+    @objc private func selectWeekStart(_ sender: NSMenuItem) {
+        UserDefaults.standard.set(sender.tag - 30, forKey: WeekStart.defaultsKey)
     }
 
     @objc private func showAbout() {

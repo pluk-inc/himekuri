@@ -26,16 +26,22 @@ nonisolated struct DayInfo: Equatable {
     let cycleYear: Int
     /// Era-aware Japanese year (令和8年), from the system's Japanese calendar.
     let eraYear: String
-    /// Weeks of the month, Sunday-first, nil for blanks.
+    /// Weeks of the month, starting on `weekStart`, nil for blanks.
     let grid: [[Int?]]
+    /// The day this page's week begins on.
+    let weekStart: WeekStart
     /// The lunisolar calendar for this day: months, leap months, moon, terms.
     let lunisolar: Lunisolar
     /// The almanac's reading of the day, laid over that calendar.
     let almanac: Almanac
 
-    init(date: Date) {
-        let cal = Calendar(identifier: .gregorian)
+    init(date: Date, weekStart: WeekStart = .current) {
+        // The week number is counted from the same first column the grid is
+        // laid out on, so the two never disagree.
+        var cal = Calendar(identifier: .gregorian)
+        cal.firstWeekday = weekStart.rawValue
         self.date = date
+        self.weekStart = weekStart
         let c = cal.dateComponents([.year, .month, .day, .weekday], from: date)
         year = c.year ?? 2026
         month = c.month ?? 1
@@ -69,7 +75,7 @@ nonisolated struct DayInfo: Equatable {
         var weeks: [[Int?]] = []
         if let dayRange = cal.range(of: .day, in: .month, for: date),
            let first = cal.date(from: DateComponents(year: year, month: month, day: 1)) {
-            let lead = cal.component(.weekday, from: first) - 1
+            let lead = weekStart.column(of: cal.component(.weekday, from: first))
             var week: [Int?] = Array(repeating: nil, count: lead)
             for d in dayRange {
                 week.append(d)
