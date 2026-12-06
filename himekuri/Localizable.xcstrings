@@ -19,6 +19,30 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主题" } }
       }
     },
+    "Size" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "サイズ" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "大小" } }
+      }
+    },
+    "Small" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "小" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "小" } }
+      }
+    },
+    "Medium" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "中" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "中" } }
+      }
+    },
+    "Large" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "大" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "大" } }
+      }
+    },
     "Shōwa Print" : {
       "localizations" : {
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "昭和印刷" } },

@@ -11,6 +11,7 @@ import SwiftUI
 
 struct ContentView: View {
     @AppStorage(PageTheme.defaultsKey) private var themeRaw = 0
+    @AppStorage(PadSize.defaultsKey) private var sizeRaw = PadSize.default.rawValue
     @StateObject private var store = CalendarStore()
     @State private var drag: CGSize = .zero
     @State private var hold: CGFloat = 0
@@ -35,6 +36,7 @@ struct ContentView: View {
     @State private var tearCenterX: CGFloat = Metrics.pageW * 0.7
 
     private var theme: PageTheme { PageTheme(rawValue: themeRaw) ?? .showa }
+    private var scale: CGFloat { (PadSize(rawValue: sizeRaw) ?? .default).scale }
 
     // MARK: - Crack model
 
@@ -72,6 +74,10 @@ struct ContentView: View {
                 .padding(.top, Metrics.blockTopPad)
         }
         .frame(width: Metrics.windowW, height: Metrics.windowH, alignment: .top)
+        // Laid out at one size and scaled whole (see PadSize). Gestures inside
+        // report in the unscaled space, so the tear model never notices.
+        .scaleEffect(scale, anchor: .topLeading)
+        .frame(width: Metrics.windowW * scale, height: Metrics.windowH * scale, alignment: .topLeading)
         .onAppear {
             store.refreshToday()
             paperScene.sim = sim

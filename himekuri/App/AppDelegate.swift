@@ -26,6 +26,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.register(defaults: [
             Self.modeKey: WindowMode.default.rawValue,
+            PadSize.defaultsKey: PadSize.default.rawValue,
         ])
         NSApp.setActivationPolicy(.accessory)
         makeWindow()
@@ -73,8 +74,32 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// Fit the window and its clickable region to `size`. The pad hangs from
+    /// its binding, so the top edge stays put and the pad stays centred under it.
+    private func applySize(_ size: PadSize) {
+        guard let window = paperWindow,
+              let host = window.contentView as? PassThroughHostingView else { return }
+        let scale = size.scale
+        let margin: CGFloat = 14
+        host.interactiveRect = CGRect(
+            x: (Metrics.windowW - Metrics.pageW) / 2 - margin,
+            y: Metrics.blockTopPad - 8,
+            width: Metrics.pageW + 2 * margin,
+            height: Metrics.bindingH + Metrics.pageH + 44
+        ).applying(CGAffineTransform(scaleX: scale, y: scale))
+
+        let old = window.frame
+        let width = Metrics.windowW * scale
+        let height = Metrics.windowH * scale
+        window.setFrame(
+            NSRect(x: old.midX - width / 2, y: old.maxY - height, width: width, height: height),
+            display: true
+        )
+    }
+
     private func makeWindow() {
-        let rect = NSRect(x: 0, y: 0, width: Metrics.windowW, height: Metrics.windowH)
+        let scale = PadSize.current.scale
+        let rect = NSRect(x: 0, y: 0, width: Metrics.windowW * scale, height: Metrics.windowH * scale)
         let window = PaperWindow(
             contentRect: rect,
             styleMask: [.borderless],
@@ -91,13 +116,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let host = PassThroughHostingView(rootView: ContentView())
         host.frame = rect
-        let margin: CGFloat = 14
-        host.interactiveRect = CGRect(
-            x: (Metrics.windowW - Metrics.pageW) / 2 - margin,
-            y: Metrics.blockTopPad - 8,
-            width: Metrics.pageW + 2 * margin,
-            height: Metrics.bindingH + Metrics.pageH + 44
-        )
         window.contentView = host
         paperWindow = window
         applyMode(currentMode)
@@ -105,10 +123,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !window.setFrameUsingName("HimekuriWindow"), let screen = NSScreen.main {
             let v = screen.visibleFrame
             window.setFrameOrigin(NSPoint(
-                x: v.maxX - Metrics.windowW - 36,
-                y: v.maxY - Metrics.windowH + 40
+                x: v.maxX - rect.width - 36,
+                y: v.maxY - rect.height + 40
             ))
         }
+        // The saved frame may be from another size; refit it, and set the
+        // clickable region either way.
+        applySize(PadSize.current)
         window.setFrameAutosaveName("HimekuriWindow")
         window.makeKeyAndOrderFront(nil)
     }
@@ -138,6 +159,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.setSubmenu(themeMenu, for: themeItem)
         menu.addItem(themeItem)
+
+        let sizeItem = NSMenuItem(title: String(localized: "Size"), action: nil, keyEquivalent: "")
+        let sizeMenu = NSMenu()
+        sizeMenu.delegate = self
+        for size in PadSize.allCases {
+            let item = NSMenuItem(title: size.title, action: #selector(selectSize(_:)), keyEquivalent: "")
+            item.tag = 30 + size.rawValue
+            sizeMenu.addItem(item)
+        }
+        menu.setSubmenu(sizeMenu, for: sizeItem)
+        menu.addItem(sizeItem)
         menu.addItem(.separator())
 
         for mode in WindowMode.allCases {
@@ -186,6 +218,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let currentTheme = defaults.integer(forKey: PageTheme.defaultsKey)
         for theme in PageTheme.allCases {
             menu.item(withTag: 20 + theme.rawValue)?.state = theme.rawValue == currentTheme ? .on : .off
+        }
+        for size in PadSize.allCases {
+            menu.item(withTag: 30 + size.rawValue)?.state = size == PadSize.current ? .on : .off
         }
         if #available(macOS 13.0, *) {
             menu.item(withTag: 3)?.state = SMAppService.mainApp.status == .enabled ? .on : .off
@@ -238,6 +273,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func selectTheme(_ sender: NSMenuItem) {
         UserDefaults.standard.set(sender.tag - 20, forKey: PageTheme.defaultsKey)
+    }
+
+    @objc private func selectSize(_ sender: NSMenuItem) {
+        guard let size = PadSize(rawValue: sender.tag - 30) else { return }
+        UserDefaults.standard.set(size.rawValue, forKey: PadSize.defaultsKey)
+        applySize(size)
     }
 
     @objc private func showAbout() {
