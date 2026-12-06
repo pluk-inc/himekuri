@@ -29,7 +29,7 @@ enum FallingPageOverlay {
         let frame = NSRect(
             x: main.frame.minX - margin,
             y: bottom,
-            width: Metrics.windowW + 2 * margin,
+            width: main.frame.width + 2 * margin,
             height: height
         )
 
@@ -47,10 +47,14 @@ enum FallingPageOverlay {
         window.level = main.level
         window.collectionBehavior = main.collectionBehavior
 
+        // The sheet is drawn at the pad's unscaled size and scaled like the
+        // pad, so the flight is worked out in unscaled points too.
+        let scale = PadSize.current.scale
         // Distance from the page's resting spot to fully past the screen bottom.
-        let distance = (top - bottom) - Metrics.blockTopPad - Metrics.pageTopInset + 60
+        let distance = (top - bottom) / scale - Metrics.blockTopPad - Metrics.pageTopInset + 60
         let host = NSHostingView(
-            rootView: FallingPageView(page: piece, fallDistance: distance, headroom: headroom)
+            rootView: FallingPageView(page: piece, fallDistance: distance, headroom: headroom / scale)
+                .scaleEffect(scale, anchor: .top)
         )
         host.frame = NSRect(origin: .zero, size: frame.size)
         window.contentView = host
